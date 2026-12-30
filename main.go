@@ -7,7 +7,7 @@ import (
 
 func main() {
 	s := `
-(var asdf (+ 1 0))
+switch
 (var sdfdfd (* 12 2 (+ 3 3)))
 `
 

@@ -1,22 +1,21 @@
 package main
 
-import ()
+import (
+	"strings"
+)
 
 type Line interface {
-	Eval()
+	Eval(vars map[string]Expr)
 }
 
-type DeclareVar struct {
-	name  string
-	value Expr
+type SumLine struct {
+	exprs   []Expr
+	out_var string
 }
 
-type MutateVar struct {
-	name  string
-	value Expr
-}
-
-func (declareVar DeclareVar) Eval() {
+type ProductLine struct {
+	exprs   []Expr
+	out_var string
 }
 
 type Condition struct {
@@ -29,17 +28,11 @@ func (condition Condition) Eval() {
 
 }
 
-func parse_line(line string) Line {
-	parts, _ := parse_parts(line)
+func parse_line(line string) {
+	parts := strings.Fields(line)
 
 	switch parts[0] {
-	case "var":
-		expr := parse_expr(parts[2])
-		return DeclareVar{name: parts[1], value: expr}
-	case "if":
-		expr := parse_expr(parts[2])
-		return Condition{expr: expr, true_lines: nil, false_lines: nil}
+
 	}
 
-	return DeclareVar{name: "sdf", value: FloatExpr{value: 12.0}}
 }
