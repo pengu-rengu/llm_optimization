@@ -5,7 +5,7 @@ import (
 )
 
 type Line interface {
-	Eval(vars map[string]Expr)
+	Eval(vars *map[string]Expr)
 }
 
 type SumLine struct {
