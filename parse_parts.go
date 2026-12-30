@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 func parse_parts(line_str string) ([]string, []bool) {
 	var parts []string
 	var part []rune
@@ -9,8 +7,6 @@ func parse_parts(line_str string) ([]string, []bool) {
 
 	paren_count := 0
 	for _, r := range line_str {
-		fmt.Println(string(r))
-		fmt.Println("-------")
 		if paren_count == 1 && (r == ' ' || r == ')') {
 			is_nested := len(part) > 0 && part[0] == '('
 			nested = append(nested, is_nested)
