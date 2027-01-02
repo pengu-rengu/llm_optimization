@@ -89,14 +89,53 @@ func (line ProductLine) Eval(vars map[string]Expr) error {
 	}
 }
 
-type Condition struct {
-	expr        Expr
+type ConditionLine struct {
+	condition   Expr
 	true_lines  []Line
 	false_lines []Line
 }
 
-func (condition Condition) Eval() {
+func (line ConditionLine) Eval(vars map[string]Expr) error {
+	bool_expr, is_bool := line.condition.Eval(vars).(BoolExpr)
+	if !is_bool {
+		return errors.New("bad type")
+	}
 
+	if bool_expr.value {
+		for _, true_line := range line.true_lines {
+			true_line.Eval(vars)
+		}
+	} else {
+		for _, false_line := range line.false_lines {
+			false_line.Eval(vars)
+		}
+	}
+	return nil
+}
+
+type LoopLine struct {
+	max_count   int
+	condition   Expr
+	inner_lines []Line
+}
+
+func (line LoopLine) Eval(vars map[string]Expr) error {
+	for range line.max_count {
+
+		bool_expr, is_bool := line.condition.Eval(vars).(BoolExpr)
+		if !is_bool {
+			return errors.New("bad type")
+		}
+
+		if bool_expr.value {
+			return nil
+		}
+
+		for _, inner_line := range line.inner_lines {
+			inner_line.Eval(vars)
+		}
+	}
+	return nil
 }
 
 func parse_line(line string) {
