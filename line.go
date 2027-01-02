@@ -6,7 +6,18 @@ import (
 )
 
 type Line interface {
-	Eval(vars map[string]Expr) error
+	Eval(funcs map[string]Function, current_func string) error
+}
+
+type Function struct {
+	name        string
+	inner_lines []Line
+	vars        map[string]Expr
+}
+
+type DeclareFuncLine struct {
+	name        string
+	inner_lines []Line
 }
 
 type SumLine struct {
@@ -14,7 +25,7 @@ type SumLine struct {
 	out_var string
 }
 
-func (line SumLine) Eval(vars map[string]Expr) error {
+func (line SumLine) Eval(funcs map[string]Function, current_func string) error {
 	if len(line.exprs) == 0 {
 		return errors.New("empty exprs")
 	}
@@ -30,7 +41,7 @@ func (line SumLine) Eval(vars map[string]Expr) error {
 				return errors.New("bad type")
 			}
 		}
-		vars[line.out_var] = IntExpr{value: int_sum}
+		funcs[current_func].vars[line.out_var] = IntExpr{value: int_sum}
 		return nil
 	case FloatExpr:
 		float_sum := 0.0
@@ -42,7 +53,7 @@ func (line SumLine) Eval(vars map[string]Expr) error {
 				return errors.New("bad type")
 			}
 		}
-		vars[line.out_var] = FloatExpr{value: float_sum}
+		funcs[current_func].vars[line.out_var] = FloatExpr{value: float_sum}
 		return nil
 	default:
 		return errors.New("bad type")
@@ -54,7 +65,7 @@ type ProductLine struct {
 	out_var string
 }
 
-func (line ProductLine) Eval(vars map[string]Expr) error {
+func (line ProductLine) Eval(funcs map[string]Function, current_func string) error {
 	if len(line.exprs) == 0 {
 		return errors.New("empty exprs")
 	}
@@ -70,7 +81,7 @@ func (line ProductLine) Eval(vars map[string]Expr) error {
 				return errors.New("bad type")
 			}
 		}
-		vars[line.out_var] = IntExpr{value: int_product}
+		funcs[current_func].vars[line.out_var] = IntExpr{value: int_product}
 		return nil
 	case FloatExpr:
 		float_product := 1.0
@@ -82,7 +93,7 @@ func (line ProductLine) Eval(vars map[string]Expr) error {
 				return errors.New("bad type")
 			}
 		}
-		vars[line.out_var] = FloatExpr{value: float_product}
+		funcs[current_func].vars[line.out_var] = FloatExpr{value: float_product}
 		return nil
 	default:
 		return errors.New("bad type")
